@@ -83,9 +83,7 @@ endif # DO_ASSERTIONS
 
 # === Recipies ===
 
-.PHONY: clean bootloader kernel
-
-build: bootloader kernel
+.PHONY: clean kernel
 
 from-clean: clean build
 
@@ -95,7 +93,7 @@ clean:
 	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK) clean
 	@make -C $(KERNEL) -f $(KERNEL_MK) clean
 
-bootloader:
+build: kernel
 	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK)
 
 kernel:

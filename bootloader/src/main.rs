@@ -4,6 +4,8 @@
 #![no_main]
 #![no_std]
 
+mod kernel;
+
 use core::panic::PanicInfo;
 
 use uefi::prelude::*;
