@@ -25,7 +25,7 @@ let
 in pkgs.mkShell{
   buildInputs = with pkgs; [
     toolchain
-    
+
     ebinutils
     llvmPackages.lld
     llvmPackages.llvm
@@ -39,15 +39,22 @@ in pkgs.mkShell{
     OVMF.fd
     qemu
 
-    gptfdisk
+    fuse
+    fuse3
+    libguestfs
+    libguestfs-appliance
+    parted
     tinyxxd
     tomlq
     rhash
   ];
 
   RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
+  LIBGUESTFS_PATH = "${pkgs.libguestfs-appliance}";
 
   shellHook = ''
+    export PATH="${pkgs.fuse}/bin:$PATH"
+
     export TMPDIR="$PWD/.direnv/tmp"
     mkdir -p "$TMPDIR"
 

@@ -1,0 +1,39 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+#!/usr/bin/env bash
+
+DISK=$1
+OVMF=$2
+
+QEMU_OPTIONS=""
+add_qemu_opt() {
+  QEMU_OPTIONS="$QEMU_OPTIONS $1"
+}
+
+add_qemu_opt "-L $(dirname $OVMF)"
+add_qemu_opt "-drive file=$OVMF,format=raw,if=pflash"
+add_qemu_opt "-drive file="$DISK",format=raw"
+add_qemu_opt "-net none"
+add_qemu_opt "-vga std"
+add_qemu_opt "-enable-kvm"
+add_qemu_opt "-cpu host"
+add_qemu_opt "-m 4G"
+add_qemu_opt "-debugcon stdio"
+add_qemu_opt "-d int"
+add_qemu_opt "-no-shutdown"
+add_qemu_opt "-no-reboot"
+
+case $ARCH in
+  x86_64)
+    qemu-system-x86_64 $QEMU_OPTIONS
+    ;;
+
+  aarch64)
+    qemu-system-aarch64 $QEMU_OPTIONS
+    ;;
+
+  *)
+    echo "Unknown architecture: $ARCH" >&2
+    ;;
+esac                      

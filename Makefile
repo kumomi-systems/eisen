@@ -98,3 +98,9 @@ build: kernel
 
 kernel:
 	@make -C $(KERNEL) -f $(KERNEL_MK)
+
+disk: build
+	@bash -c "$(SCRIPTS)/mkdisk.sh $(BIN)/$(ARTEFACT).img $(BIN)/$(ARTEFACT).uki /dev/null"
+
+run-disk: disk
+	@bash -c "$(SCRIPTS)/rundisk.sh $(BIN)/$(ARTEFACT).img $(OVMF)/OVMF.4m.fd"
