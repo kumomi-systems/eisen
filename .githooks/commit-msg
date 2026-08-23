@@ -1,0 +1,37 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+#!/usr/bin/env bash
+
+source .githooks/common
+start "Commit Message"
+
+COMMIT_MSG_FILE=$1
+COMMIT_MSG=$(cat $COMMIT_MSG_FILE)
+COMMIT_HEADER=$(head -n 1 $COMMIT_MSG_FILE)
+
+process "Checking commit message:"
+quote echo "$COMMIT_MSG"
+
+process "Checking conventinal commit message format"
+CCM_REGEX="^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test){1}(\([[:alnum:]._-]+\))?(!)?: ([[:alnum:]])+([[:space:][:print:]]*)"
+
+if [[ ! $COMMIT_HEADER =~ $CCM_REGEX ]]; then
+  finish "Commit message does not follow conventional commit message format: https://www.conventionalcommits.org/en/v1.0.0/"
+else
+  success "Commit message follows conventional commit message format."
+fi
+
+process "Checking commit message length"
+if [[ ${#COMMIT_HEADER} -gt 72 ]]; then
+  finish "Commit message header is too long. Must be less than 72 characters."
+else
+  success "Commit message length is acceptable."
+fi
+
+process "Checking commit sign-off"
+if ! grep -q "Signed-off-by: " $COMMIT_MSG_FILE; then
+  finish "Commit message must contain a sign-off. This can be added with the -s flag."
+else
+  success "Commit message contains a sign-off."
+fi

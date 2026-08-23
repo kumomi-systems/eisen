@@ -1,0 +1,98 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+#!/usr/bin/env bash
+
+source .githooks/common
+start "Pre-commit"
+
+ACMR=$(git diff --cached --name-only --diff-filter=ACMR)
+LICENSES=$GIT_HOOKS_DIR/licenses
+VALID_SHEBANG="#!/usr/bin/env bash"
+STAGED_ROOT=$(mktemp -d)
+trap 'rm -rf "$STAGED_ROOT"' EXIT
+
+git checkout-index --all --prefix="$STAGED_ROOT/"
+
+if [[ -n "$ACMR" ]]; then
+  process "The following files must be style checked:"
+  for file in $ACMR; do
+    echo "  - $file"
+  done
+else
+  success "No style checks to run."
+  finish
+fi
+
+for file in $ACMR; do
+  staged="$STAGED_ROOT/$file"
+  case $file in
+    *.rs)
+      process "Checking rust format of $file"
+      rustfmt --check "$staged" &&
+        success "Rust format check passed for $file" ||
+        finish "Rust format check failed for $file"
+        
+      process "Checking rust license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-slashes &&
+        success "Rust license header check passed for $file" ||
+        finish "Rust license header check failed for $file"
+      ;;
+
+    *.S)
+      process "Checking assembly license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-slashes &&
+        success "Assembly license header check passed for $file" ||
+        finish "Assembly license header check failed for $file"
+      ;;
+
+    *.ld)
+      process "Checking linker script license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-hashes &&
+        success "Linker script license header check passed for $file" ||
+        finish "Linker script license header check failed for $file"
+      ;;
+
+    */Makefile | *.mk)
+      process "Checking makefile license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-hashes &&
+        success "Makefile license header check passed for $file" ||
+        finish "Makefile license header check failed for $file"
+      ;;
+
+    *.sh)
+      process "Checking bash script license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-hashes &&
+        success "Bash script license header check passed for $file" ||
+        finish "Bash script license header check failed for $file"
+
+      process "Checking bash shebang of $file"
+      SHEBANG=$(grep -E "^#!.*" $staged)
+      if [ "$SHEBANG" != "$VALID_SHEBANG" ]; then
+        finish "Invalid shebang(s) found in $file, should be $VALID_SHEBANG"
+      else
+        success "Valid shebang found in $file"
+      fi
+      ;;
+
+    *.nix)
+      process "Checking nix license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-hashes &&
+        success "Nix license header check passed for $file" ||
+        finish "Nix license header check failed for $file"
+      ;;
+
+    *.toml)
+      process "Checking TOML license header of $file"
+      $LICENSES/license-check $staged $LICENSES/header-hashes &&
+        success "TOML license header check passed for $file" ||
+        finish "TOML license header check failed for $file"
+      ;;
+      
+    *)
+      warning "No specialised checks configured for $file!"
+      ;;
+  esac
+done
+
+finish

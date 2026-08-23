@@ -1,0 +1,62 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+#!/usr/bin/env bash
+
+export RED='\033[0;31m'
+export AMBER='\033[1;33m'
+export GREEN='\033[0;32m'
+export BLUE='\033[0;34m'
+export CLEAR='\033[0m'
+
+success() {
+  echo -e "${GREEN}$1${CLEAR}"
+}
+export -f success
+
+warning() {
+  echo -e "${AMBER}$1${CLEAR}"
+}
+export -f warning
+
+error() {
+  echo -e "${RED}$1${CLEAR}"
+}
+export -f error
+
+process() {
+  echo -e "${BLUE}$1${CLEAR}"
+}
+export -f process
+
+quote() {
+  QUOTE=$2
+  REPORTER=$1
+  echo ""
+  while IFS= read -r line; do
+    $REPORTER "  $line"
+  done <<< "$QUOTE"
+  echo ""
+}
+export -f quote
+
+start() {
+  export HOOK_NAME=$1
+  process "=== $HOOK_NAME hook started ==="
+
+  export EISEN_ROOT=$(git rev-parse --show-toplevel)
+  export GIT_DIR="$EISEN_ROOT/.git"
+  export GIT_HOOKS_DIR="$EISEN_ROOT/.githooks"
+}
+
+finish() {
+  if [[ -n "$1" ]]; then
+    error "=== $HOOK_NAME hook failed ==="
+    error "$1"
+    exit 1
+  else
+    success "=== $HOOK_NAME hook passed ==="
+    echo ""
+    exit 0
+  fi
+}

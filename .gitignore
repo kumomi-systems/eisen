@@ -1,0 +1,6 @@
+.direnv
+.tmp
+.vscode
+
+bin
+target

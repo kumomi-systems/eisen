@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+TARGET_FILE=$1
+LICENSE_FILE=$2
+
+YEAR=$(date +%Y)
+LICENSE_HEADER=$(cat $LICENSE_FILE | sed "s/<year>/$YEAR/g")
+
+TARGET_HEADER_SLOT=$(head -n $(echo "$LICENSE_HEADER" | wc -l) $TARGET_FILE)
+
+if [[ "$LICENSE_HEADER" != "$TARGET_HEADER_SLOT" ]]; then
+  error "Expected the following license header:"
+  quote error "$LICENSE_HEADER"
+  error "Could the copyright year be out of date?"
+  exit 1
+else
+  exit 0
+fi
