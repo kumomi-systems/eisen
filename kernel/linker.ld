@@ -1,6 +1,7 @@
 ## SPDX-License-Identifier: GPL-3.0-or-later
 ## Copyright (c) Kumomi Systems 2026
 
+OUTPUT_FORMAT(binary)
 ENTRY(_kentry)
 
 SECTIONS
@@ -9,19 +10,23 @@ SECTIONS
   INCLUDE       ../bin/bootinfo.ld
   STUB_END      = .;
 
-  .text     ALIGN(4K)     : {
+  .text ALIGN(CONSTANT(COMMONPAGESIZE)) :
+  {
     *(.text)
     *(.text.*)
   }
-  .rodata   ALIGN(4K)     : {
+  .rodata ALIGN(CONSTANT(COMMONPAGESIZE)) :
+  {
     *(.rodata)
     *(.rodata.*)
   }
-  .data     ALIGN(4K)     : {
+  .data ALIGN(CONSTANT(COMMONPAGESIZE)) :
+  {
     *(.data)
     *(.data.*)
   }
-  .bss      ALIGN(4K)     : {
+  .bss ALIGN(CONSTANT(COMMONPAGESIZE)) :
+  {
     *(.bss)
     *(.bss.*)
     *(COMMON)

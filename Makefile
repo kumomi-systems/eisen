@@ -31,6 +31,7 @@ export EISEN_ROOT    := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))
 export BIN_TOP       := $(EISEN_ROOT)/bin
 export BIN           := $(BIN_TOP)/$(ARCH)-$(PROFILE)
 export TARGET        := $(EISEN_ROOT)/target
+export SCRIPTS       := $(EISEN_ROOT)/scripts
 export OVMF          := $(EISEN_ROOT)/OVMF
 export BOOTLOADER    := $(EISEN_ROOT)/bootloader
 export BOOTLOADER_MK := $(BOOTLOADER)/bootloader.mk

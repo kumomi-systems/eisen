@@ -166,10 +166,10 @@ YEAR_BUILT              = $YEAR;
 MONTH_BUILT             = $MONTH;
 DAY_BUILT               = $DAY;
 
-.bootinfo :
+bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
 {
   . = ALIGN(PRODUCT_HEADER_SSIZE);
-  bootinfo_start = .;
+  _bootinfo_start = .;
 
   /* === Product information section === */
 
@@ -215,16 +215,16 @@ DAY_BUILT               = $DAY;
   . = ALIGN(PRODUCT_HEADER_SSIZE);
   SHORT(0x0F3D);
 
-  . = bootinfo_start + PRODUCT_HEADER_SIZE - 0x10;
+  . = _bootinfo_start + PRODUCT_HEADER_SIZE - 0x10;
   SHORT(0xCA9A);
   . = ALIGN(0x04);
   LONG(0x00000000); /* CRC32 */
   $(ascii "InfoEnd")
   BYTE(26);
-  bootinfo_end = .;
+  _bootinfo_end = .;
 
   ASSERT(
-    . - bootinfo_start == PRODUCT_HEADER_SIZE,
+    . - _bootinfo_start == PRODUCT_HEADER_SIZE,
     "bootinfo has incorrect size"
   );
 }
