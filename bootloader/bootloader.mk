@@ -12,5 +12,5 @@ clean:
 	@rm -rf $(TARGET)
 
 bootloader:
-	@$(CARGO) $(CARGO_OPTS) --target $(KERNEL_TARGET)
+	@KERNEL_IMAGE=$(BIN)/$(ARTEFACT).bin $(CARGO) $(CARGO_OPTS) --target $(BOOT_TARGET)
 	
