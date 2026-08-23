@@ -1,0 +1,16 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+[workspace]
+license = "GPL-3.0"
+resolver = "3"
+
+[profile.dev]
+lto = true
+panic = "abort"
+
+[profile.release]
+lto = true
+opt-level = "z"
+panic = "abort"
+strip = true
