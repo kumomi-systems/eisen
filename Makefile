@@ -81,12 +81,16 @@ export LD_OPTS    := $(LD_STD)
 
 # === Recipies ===
 
-.PHONY: clean
+.PHONY: clean bootloader
 
-build:
+build: bootloader
 
 from-clean: clean build
 
 clean:
 	@rm -rf $(BIN_TOP)
 	@rm -rf $(TARGET)
+	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK) clean
+
+bootloader:
+	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK)
