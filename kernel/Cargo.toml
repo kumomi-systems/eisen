@@ -1,0 +1,26 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+[package]
+name = "eisen-kernel"
+edition = "2024"
+license = "GPL3"
+
+[lib]
+crate-type = ["staticlib"]
+test = false
+bench = false
+
+[dependencies]
+
+[build-dependencies]
+
+[profile.dev]
+lto = true
+panic = "abort"
+
+[profile.release]
+lto = true
+opt-level = "z"
+panic = "abort"
+strip = true

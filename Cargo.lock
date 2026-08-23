@@ -28,6 +28,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "eisen-kernel"
+version = "0.0.0"
+
+[[package]]
 name = "log"
 version = "0.4.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"

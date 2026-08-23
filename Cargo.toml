@@ -4,7 +4,7 @@
 [workspace]
 license = "GPL-3.0"
 resolver = "3"
-members = ["bootloader"]
+members = ["bootloader", "kernel"]
 
 [profile.dev]
 lto = true

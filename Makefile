@@ -81,9 +81,9 @@ export LD_OPTS    := $(LD_STD)
 
 # === Recipies ===
 
-.PHONY: clean bootloader
+.PHONY: clean bootloader kernel
 
-build: bootloader
+build: bootloader kernel
 
 from-clean: clean build
 
@@ -91,6 +91,10 @@ clean:
 	@rm -rf $(BIN_TOP)
 	@rm -rf $(TARGET)
 	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK) clean
+	@make -C $(KERNEL) -f $(KERNEL_MK) clean
 
 bootloader:
 	@make -C $(BOOTLOADER) -f $(BOOTLOADER_MK)
+
+kernel:
+	@make -C $(KERNEL) -f $(KERNEL_MK)

@@ -1,0 +1,16 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+[product.header]
+version = 0
+size = 0x200
+section_size = 0x40
+
+[product.kernel]
+major = 0
+minor = 0
+patch = 1
+flags = [
+  "alpha", "experimental"
+]
+codename = "Hydrogen"
