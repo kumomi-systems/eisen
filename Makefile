@@ -31,6 +31,7 @@ export EISEN_ROOT    := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))
 export BIN_TOP       := $(EISEN_ROOT)/bin
 export BIN           := $(BIN_TOP)/$(ARCH)-$(PROFILE)
 export TARGET        := $(EISEN_ROOT)/target
+export OVMF          := $(EISEN_ROOT)/OVMF
 export BOOTLOADER    := $(EISEN_ROOT)/bootloader
 export BOOTLOADER_MK := $(BOOTLOADER)/bootloader.mk
 export KERNEL        := $(EISEN_ROOT)/kernel
@@ -42,11 +43,13 @@ ifeq ($(DO_ASSERTIONS),1)
 ifeq ($(ARCH),x86_64)
 	export KERNEL_TARGET := x86_64-unknown-none
 	export BOOT_TARGET   := x86_64-unknown-uefi
-	export BINUTIL       := x86_64-elf-
+	export PEI_BINUTIL   := x86_64-unknown-uefi-
+	export ELF_BINUTIL   := x86_64-elf-
 else ifeq ($(ARCH),aarch64)
 	export KERNEL_TARGET := aarch64-unknown-none
 	export BOOT_TARGET   := aarch64-unknown-uefi
-	export BINUTIL       := aarch64-unknown-linux-gnu-
+	export PEI_BINUTIL   := aarch64-unknown-uefi-
+	export ELF_BINUTIL   := aarch64-none-elf-
 else
   $(error Unsupported ARCH '$(ARCH)')
 endif # ARCH
@@ -60,8 +63,6 @@ else
   $(error Unsupported PROFILE '$(PROFILE)')
 endif # PROFILE
 
-endif # DO_ASSERTIONS
-
 # Compiler options
 export CARGO      := cargo build
 export CARGO_STD  = --artifact-dir $(BIN) -Zunstable-options
@@ -70,14 +71,14 @@ export CARGO_OPTS	:= $(CARGO_STD)
 export CARGO_OPTS += $(CARGO_PROFILE)
 
 # Assembler options
-export AS         := $(BINUTIL)as
+export AS         := $(ELF_BINUTIL)as
 export AS_STD     := 
 export AS_OPTS    := $(AS_STD)
 
-# Linker options
-export LD         := $(BINUTIL)ld
-export LD_STD     := 
-export LD_OPTS    := $(LD_STD)
+# === Misc ===
+export ARTEFACT   := eisen-$(ARCH)-$(PROFILE)
+
+endif # DO_ASSERTIONS
 
 # === Recipies ===
 

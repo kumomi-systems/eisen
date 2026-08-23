@@ -14,19 +14,27 @@ let
     overlays = [ rust-overlay ];
   };
 
-  x86_64    = pkgs.pkgsCross.x86_64-embedded;
-  aarch64   = pkgs.pkgsCross.aarch64-multiplatform;
-
-  toolchain = pkgs.rust-bin.fromRustupToolchainFile ./toolchain.toml;
+  ebinutils = pkgs.binutils-unwrapped.override {
+    withAllTargets = true;
+  };
+  pei-x86_64    = pkgs.pkgsCross."x86_64-unknown-uefi";
+  elf-x86_64    = pkgs.pkgsCross."x86_64-embedded";
+  pei-aarch64   = pkgs.pkgsCross."aarch64-unknown-uefi";
+  elf-aarch64   = pkgs.pkgsCross."aarch64-embedded";
+  toolchain     = pkgs.rust-bin.fromRustupToolchainFile ./toolchain.toml;
 in pkgs.mkShell{
   buildInputs = with pkgs; [
     toolchain
     
+    ebinutils
     llvmPackages.lld
+    llvmPackages.llvm
     llvmPackages.bintools
 
-    x86_64.buildPackages.binutils
-    aarch64.buildPackages.binutils
+    pei-x86_64.buildPackages.bintools
+    elf-x86_64.buildPackages.bintools
+    pei-aarch64.buildPackages.bintools
+    elf-aarch64.buildPackages.bintools
 
     OVMF.fd
     qemu
@@ -42,6 +50,11 @@ in pkgs.mkShell{
   shellHook = ''
     export TMPDIR="$PWD/.direnv/tmp"
     mkdir -p "$TMPDIR"
+
+    if [ ! -d OVMF ]; then mkdir OVMF; fi
+    cp -r ${pkgs.OVMF.fd}/FV/OVMF.fd OVMF/OVMF.4m.fd
+    chmod -R 755 OVMF
+    chown -R --reference=. OVMF
 
     ./setup/setup-common.sh
   '';

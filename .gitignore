@@ -1,6 +1,7 @@
 .direnv
 .tmp
 .vscode
+OVMF
 
 bin
 target
