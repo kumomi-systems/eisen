@@ -22,3 +22,4 @@ kernel-rust:
 		$$(find $(BIN) -name "*.[oa]")  \
 		-Map $(BIN)/linker.map          \
 		-o $(BIN)/$(ARTEFACT).bin
+	@bash -c "$(SCRIPTS)/patch-crc.sh $(BIN)/$(ARTEFACT).bin"
