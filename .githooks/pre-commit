@@ -53,7 +53,7 @@ for file in $ACMR; do
         finish "Linker script license header check failed for $file"
       ;;
 
-    */Makefile | *.mk)
+    *Makefile | *.mk)
       process "Checking makefile license header of $file"
       $LICENSES/license-check $staged $LICENSES/header-hashes &&
         success "Makefile license header check passed for $file" ||
