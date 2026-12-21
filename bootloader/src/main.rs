@@ -14,14 +14,11 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use eisen_common::bootinfo::BootInfo;
-use eisen_common::kentry::KernelArgs;
-use uefi::boot::{PAGE_SIZE, image_handle, open_protocol_exclusive};
+use uefi::boot::{image_handle, open_protocol_exclusive};
 use uefi::prelude::*;
 use uefi::proto::console::text::Output;
 use uefi::proto::loaded_image::LoadedImage;
 
-use crate::kernel::embed_start;
 use crate::memory::alloc_stack;
 
 #[entry]
@@ -32,7 +29,7 @@ fn main() -> Status {
   uefi::println!("Eisen NativeBoot");
 
   let image = open_protocol_exclusive::<LoadedImage>(image_handle()).unwrap();
-  let (image_base, image_size) = image.info();
+  let (image_base, _) = image.info();
 
   // Get boot info and validate
   let bootinfo = unsafe { *kernel::bootinfo() };
