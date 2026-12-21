@@ -84,7 +84,6 @@ fn main() -> Status {
   );
 
   let page_table_root = memory::construct_page_tables(&page_mappings).unwrap();
-  uefi::println!("page_table_root: {:#018x}", page_table_root);
 
   unsafe {
     let _ = uefi::boot::exit_boot_services(None);

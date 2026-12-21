@@ -66,12 +66,6 @@ pub unsafe fn map_page(
   root: NonNull<PageTable>,
   mapping: &MemoryMapping,
 ) -> Option<()> {
-  uefi::println!(
-    "Mapping {:#018x} -> {:#018x}",
-    mapping.phys_base,
-    mapping.virt_base
-  );
-
   // Ensure everything is page aligned
   if (mapping.page_size != PAGE_SIZE) ||
     !is_page_aligned(mapping.phys_base) ||
