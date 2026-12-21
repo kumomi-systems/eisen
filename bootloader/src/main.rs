@@ -83,13 +83,13 @@ fn main() -> Status {
     .unwrap(),
   );
 
-  let page_table_root = memory::construct_page_tables(&page_mappings).unwrap();
-
   unsafe {
-    let _ = uefi::boot::exit_boot_services(None);
-
     #[cfg(target_arch = "x86_64")]
     {
+      let page_table_root =
+        crate::arch::x86_64::memory::construct_page_tables(&page_mappings)
+          .unwrap();
+      let _ = uefi::boot::exit_boot_services(None);
       crate::arch::x86_64::handoff(
         page_table_root,
         bootinfo.stack_base() as usize,
@@ -98,7 +98,15 @@ fn main() -> Status {
     }
     #[cfg(target_arch = "aarch64")]
     {
-      loop {}
+      let page_table_roots =
+        crate::arch::aarch64::memory::construct_page_tables(&page_mappings)
+          .unwrap();
+      let _ = uefi::boot::exit_boot_services(None);
+      crate::arch::aarch64::handoff(
+        page_table_roots,
+        bootinfo.stack_base() as usize,
+        bootinfo.kernel_entry() as usize,
+      )
     }
   }
 }

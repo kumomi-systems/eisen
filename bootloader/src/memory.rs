@@ -57,12 +57,15 @@ pub fn alloc_stack(
   stack_base: usize,
   stack_limit: usize,
 ) -> Option<Vec<MemoryMapping>> {
-  if !is_page_aligned(stack_base) || !is_page_aligned(stack_limit) {
+  if !is_page_aligned(stack_base) ||
+    !is_page_aligned(stack_limit) ||
+    stack_base <= stack_limit
+  {
     return None;
   }
 
   let stack_size = stack_base - stack_limit;
-  let pages = (stack_size + (PAGE_SIZE - 1)) / PAGE_SIZE;
+  let pages = stack_size / PAGE_SIZE;
 
   let phys_base = boot::allocate_pages(
     AllocateType::AnyPages,
@@ -76,15 +79,4 @@ pub fn alloc_stack(
   }
 
   gen_mem_map(phys_base.as_ptr() as usize, stack_limit, stack_size)
-}
-
-pub fn construct_page_tables(mappings: &Vec<MemoryMapping>) -> Option<usize> {
-  #[cfg(target_arch = "x86_64")]
-  {
-    crate::arch::x86_64::memory::construct_page_tables(mappings)
-  }
-  #[cfg(target_arch = "aarch64")]
-  {
-    crate::arch::aarch64::memory::construct_page_tables(mappings)
-  }
 }

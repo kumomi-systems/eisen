@@ -3,7 +3,7 @@
 
 use alloc::vec::Vec;
 
-use crate::arch::x86_64::paging::{self, map_page};
+use crate::arch::x86_64::paging;
 use crate::memory::MemoryMapping;
 
 pub fn construct_page_tables(mappings: &Vec<MemoryMapping>) -> Option<usize> {
@@ -11,7 +11,7 @@ pub fn construct_page_tables(mappings: &Vec<MemoryMapping>) -> Option<usize> {
 
   for mapping in mappings {
     unsafe {
-      map_page(root, mapping)?;
+      paging::map_page(root, mapping)?;
     }
   }
 
