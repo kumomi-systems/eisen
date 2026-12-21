@@ -90,7 +90,7 @@ fn main() -> Status {
   uefi::println!("page_table_root: {:#018x}", page_table_root);
 
   unsafe {
-    uefi::boot::exit_boot_services(None);
+    let _ = uefi::boot::exit_boot_services(None);
 
     #[cfg(target_arch = "x86_64")]
     {
