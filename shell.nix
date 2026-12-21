@@ -2,11 +2,11 @@
 ## Copyright (c) Kumomi Systems 2026
 
 let
-  # rust-overlay is pinned to the latest version as of 22nd August 2026.
+  # rust-overlay is pinned to the latest version as of 21st December 2026.
   rust-overlay = import (
     builtins.fetchTarball {
-      url = "https://github.com/oxalica/rust-overlay/archive/2cb7cad89f0326df860ca399e209352ba6a19ef9.tar.gz";
-      sha256 = "0jgzdah7j5g1i4vqbpabjrvips6nkkm3w6vp994mhc8qr5dxpbc3";
+      url = "https://github.com/oxalica/rust-overlay/archive/eb3ba250edb172dd250eb0665c8e46b39f6a7e8d.tar.gz";
+      sha256 = "1ji82gfvf1zh1l010ivgsc71wwqrid5zkpzb8hxi4r725879qwgj";
     }
   );
 
