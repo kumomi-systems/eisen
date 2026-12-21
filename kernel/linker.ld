@@ -1,7 +1,6 @@
 ## SPDX-License-Identifier: GPL-3.0-or-later
 ## Copyright (c) Kumomi Systems 2026
 
-OUTPUT_FORMAT(binary)
 ENTRY(_kentry)
 
 KERNEL_LMA = 0x0;
@@ -41,6 +40,8 @@ SECTIONS
   {
     *(.data)
     *(.data.*)
+    *(.got)
+    *(.got.*)
   }
 
   .bss ALIGN(CONSTANT(COMMONPAGESIZE)) (NOLOAD) :

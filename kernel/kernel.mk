@@ -16,20 +16,17 @@ kernel: kernel-rust
 kernel-rust:
 	@$(CARGO) $(CARGO_OPTS) --target $(KERNEL_TARGET)
 	@bash -c "$(SCRIPTS)/bootinfo.sh $(EISEN_ROOT)/eisen.toml $(BIN)/../bootinfo.ld"
-	
-	@$(ELF_BINUTIL)ld                 \
-		-e _kentry                      \
-		-nostdlib                       \
-		$$(find $(BIN) -name "*.[oa]")  \
-		-Map $(BIN)/linker.map          \
-		-o $(BIN)/$(ARTEFACT).elf
-	@$(ELF_BINUTIL)objdump -xdsz $(BIN)/$(ARTEFACT).elf > $(BIN)/$(ARTEFACT).elf.dis
 
 	@$(ELF_BINUTIL)ld                 \
 		--script=$(KERNEL)/linker.ld    \
 		-nostdlib                       \
 		$$(find $(BIN) -name "*.[oa]")  \
 		-Map $(BIN)/linker.map          \
-		-o $(BIN)/$(ARTEFACT).bin
+		-o $(BIN)/$(ARTEFACT).elf
+	@$(ELF_BINUTIL)objdump -xdsz $(BIN)/$(ARTEFACT).elf > $(BIN)/$(ARTEFACT).elf.dis
+
+	@$(ELF_BINUTIL)objcopy -O binary \
+		$(BIN)/$(ARTEFACT).elf \
+		$(BIN)/$(ARTEFACT).bin
 
 	@bash -c "$(SCRIPTS)/patch-crc.sh $(BIN)/$(ARTEFACT).bin"
