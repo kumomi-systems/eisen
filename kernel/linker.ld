@@ -62,9 +62,9 @@ SECTIONS
 
   . = ALIGN(0x1000);
   . += 1M;
-  STACK_TOP = .;
+  STACK_LIMIT = .;
   . += STACK_SIZE;
-  STACK_BOTTOM = .;
+  STACK_BASE = .;
 
   /DISCARD/ : { *(*) }
 }

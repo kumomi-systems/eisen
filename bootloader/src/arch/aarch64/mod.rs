@@ -5,7 +5,7 @@ pub mod memory;
 
 pub fn handoff(
   page_table_root: usize,
-  stack_top: usize,
+  stack_base: usize,
   kernel_entry: usize,
 ) -> ! {
   todo!();

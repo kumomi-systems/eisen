@@ -6,7 +6,7 @@ mod paging;
 
 pub unsafe fn handoff(
   page_table_root: usize,
-  stack_top: usize,
+  stack_base: usize,
   kernel_entry: usize,
 ) -> ! {
   core::arch::asm!(
@@ -21,7 +21,7 @@ pub unsafe fn handoff(
     "ud2",                  // Trigger invalid opcode if we ever return
 
     pt_ptr = in(reg) page_table_root,
-    stack_ptr = in(reg) stack_top,
+    stack_ptr = in(reg) stack_base,
     entry_ptr = in(reg) kernel_entry,
 
     options(noreturn)

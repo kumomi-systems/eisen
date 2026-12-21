@@ -54,14 +54,14 @@ pub fn gen_image_identity_map(
 }
 
 pub fn alloc_stack(
-  stack_top: usize,
-  stack_bottom: usize,
+  stack_base: usize,
+  stack_limit: usize,
 ) -> Option<Vec<MemoryMapping>> {
-  if !is_page_aligned(stack_top) || !is_page_aligned(stack_bottom) {
+  if !is_page_aligned(stack_base) || !is_page_aligned(stack_limit) {
     return None;
   }
 
-  let stack_size = stack_bottom - stack_top;
+  let stack_size = stack_base - stack_limit;
   let pages = (stack_size + (PAGE_SIZE - 1)) / PAGE_SIZE;
 
   let phys_base = boot::allocate_pages(
@@ -75,7 +75,7 @@ pub fn alloc_stack(
     phys_base.as_ptr().write_bytes(0, stack_size);
   }
 
-  gen_mem_map(phys_base.as_ptr() as usize, stack_top, stack_size)
+  gen_mem_map(phys_base.as_ptr() as usize, stack_limit, stack_size)
 }
 
 pub fn construct_page_tables(mappings: &Vec<MemoryMapping>) -> Option<usize> {

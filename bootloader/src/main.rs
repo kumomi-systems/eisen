@@ -77,8 +77,8 @@ fn main() -> Status {
   );
   page_mappings.append(
     &mut alloc_stack(
-      bootinfo.stack_top() as usize,
-      bootinfo.stack_bottom() as usize,
+      bootinfo.stack_base() as usize,
+      bootinfo.stack_limit() as usize,
     )
     .unwrap(),
   );
@@ -93,7 +93,7 @@ fn main() -> Status {
     {
       crate::arch::x86_64::handoff(
         page_table_root,
-        bootinfo.stack_bottom() as usize,
+        bootinfo.stack_base() as usize,
         bootinfo.kernel_entry() as usize,
       )
     }
