@@ -99,7 +99,7 @@ length_assert PRODUCT_KERNEL_CODENAME 15
 
 VERSION_FLAGS=0
 
-for flag in "${FLAGS[@]}"; do
+for flag in ${PRODUCT_KERNEL_FLAGS[@]}; do
   case "$flag" in
     alpha)
       (( VERSION_FLAGS |= 0x01 ))
@@ -166,7 +166,8 @@ YEAR_BUILT              = $YEAR;
 MONTH_BUILT             = $MONTH;
 DAY_BUILT               = $DAY;
 
-bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
+.bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
+  AT(KERNEL_LMA + (ADDR(.bootinfo) - KERNEL_VMA))
 {
   . = ALIGN(PRODUCT_HEADER_SSIZE);
   _bootinfo_start = .;
@@ -176,10 +177,10 @@ bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
   $(asciz "Eisen")
   SHORT(PRODUCT_HEADER_SIZE);
   BYTE(PRODUCT_HEADER_VERSION);
-  . = ALIGN(0x10);
+  BYTE(0); SHORT(0); LONG(0);
   $(bytestream $UUID)
   BYTE(PRODUCT_HEADER_SSIZE)
-  . = ALIGN(0x04);
+  BYTE(0); SHORT(0);
   SHORT(YEAR_BUILT);
   BYTE(MONTH_BUILT);
   BYTE(DAY_BUILT);
@@ -187,15 +188,19 @@ bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
   BYTE(PRODUCT_KERNEL_MINOR);
   BYTE(PRODUCT_KERNEL_PATCH);
   BYTE(VERSION_FLAGS)
-  . = ALIGN(0x10);
+  LONG(0);
   $(asciz $PRODUCT_KERNEL_CODENAME)
 
-  /*
-    * Eisen UUID
-    */
+  /* === Address section === */
 
   . = ALIGN(PRODUCT_HEADER_SSIZE);
   SHORT(0x9459);
+  SHORT(0); LONG(0);
+  QUAD(KERNEL_VMA);
+  QUAD(KERNEL_SIZE);
+  QUAD(_kentry);
+  QUAD(STACK_TOP);
+  QUAD(STACK_BOTTOM);
 
   . = ALIGN(PRODUCT_HEADER_SSIZE);
   SHORT(0x5C96);
@@ -217,7 +222,7 @@ bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
 
   . = _bootinfo_start + PRODUCT_HEADER_SIZE - 0x10;
   SHORT(0xCA9A);
-  . = ALIGN(0x04);
+  SHORT(0);
   LONG(0x00000000); /* CRC32 */
   $(ascii "InfoEnd")
   BYTE(26);
