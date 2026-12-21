@@ -5,8 +5,14 @@
 #![no_main]
 #![no_std]
 
+mod arch;
 mod kernel;
+mod memory;
 mod panic;
+
+extern crate alloc;
+
+use alloc::vec::Vec;
 
 use eisen_common::bootinfo::BootInfo;
 use eisen_common::kentry::KernelArgs;
@@ -14,6 +20,9 @@ use uefi::boot::{PAGE_SIZE, image_handle, open_protocol_exclusive};
 use uefi::prelude::*;
 use uefi::proto::console::text::Output;
 use uefi::proto::loaded_image::LoadedImage;
+
+use crate::kernel::embed_start;
+use crate::memory::alloc_stack;
 
 #[entry]
 fn main() -> Status {
@@ -59,10 +68,41 @@ fn main() -> Status {
     bootinfo.kernel_entry() as usize
   );
 
+  let mut page_mappings = Vec::new();
+  page_mappings.append(&mut memory::gen_image_identity_map(&image).unwrap());
+  page_mappings.append(
+    &mut memory::gen_mem_map(
+      kernel::embed_start(),
+      bootinfo.kernel_vma() as usize,
+      bootinfo.kernel_size() as usize,
+    )
+    .unwrap(),
+  );
+  page_mappings.append(
+    &mut alloc_stack(
+      bootinfo.stack_top() as usize,
+      bootinfo.stack_bottom() as usize,
+    )
+    .unwrap(),
+  );
+
+  let page_table_root = memory::construct_page_tables(&page_mappings).unwrap();
+  uefi::println!("page_table_root: {:#018x}", page_table_root);
+
   unsafe {
     uefi::boot::exit_boot_services(None);
-  }
-  loop {}
 
-  Status::SUCCESS
+    #[cfg(target_arch = "x86_64")]
+    {
+      crate::arch::x86_64::handoff(
+        page_table_root,
+        bootinfo.stack_bottom() as usize,
+        bootinfo.kernel_entry() as usize,
+      )
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+      loop {}
+    }
+  }
 }
