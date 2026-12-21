@@ -5,8 +5,7 @@
 #![no_std]
 
 mod kernel;
-
-use core::panic::PanicInfo;
+mod panic;
 
 use uefi::prelude::*;
 use uefi::proto::console::text::Output;
@@ -20,6 +19,3 @@ fn main() -> Status {
 
   Status::SUCCESS
 }
-
-#[panic_handler]
-fn _panic(_panic_info: &PanicInfo) -> ! { loop {} }
