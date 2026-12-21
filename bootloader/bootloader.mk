@@ -14,3 +14,4 @@ clean:
 bootloader:
 	@KERNEL_IMAGE=$(BIN)/$(ARTEFACT).bin $(CARGO) $(CARGO_OPTS) --target $(BOOT_TARGET)
 	@-mv -f $(BIN)/eisen-bootloader.efi $(BIN)/$(ARTEFACT).uki
+	@$(PEI_BINUTIL)objdump -xdsz $(BIN)/$(ARTEFACT).uki > $(BIN)/$(ARTEFACT).uki.dis
