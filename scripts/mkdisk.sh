@@ -14,6 +14,19 @@ WORKSPACE=$(mktemp -d)
 EFI_MOUNT="$WORKSPACE"/efi
 ROOT_MOUNT="$WORKSPACE"/root
 
+case "$ARCH" in
+  x86_64)
+    EFI_FILENAME="BOOTX64.EFI"
+    ;;
+  aarch64)
+    EFI_FILENAME="BOOTAA64.EFI"
+    ;;
+  *)
+    echo "Unknown architecture: $ARCH" >&2
+    exit 1
+    ;;
+esac
+
 mkdir -p "$EFI_MOUNT" "$ROOT_MOUNT"
 rm -f "$IMAGE"
 truncate -s "$IMAGE_SIZE" "$IMAGE"
@@ -45,7 +58,7 @@ guestfish --rw --format=raw -a "$IMAGE" <<EOF
   # Populate EFI partition
   mkdir-p /efi/EFI
   mkdir-p /efi/EFI/BOOT
-  upload "$KERNEL" /efi/EFI/BOOT/BOOTX64.EFI
+  upload "$KERNEL" /efi/EFI/BOOT/$EFI_FILENAME
 
   # Populate root partition
   copy-in "$ROOT" /
