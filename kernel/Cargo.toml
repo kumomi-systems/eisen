@@ -12,6 +12,7 @@ test = false
 bench = false
 
 [dependencies]
+eisen-common = { path = "../common" }
 
 [build-dependencies]
 

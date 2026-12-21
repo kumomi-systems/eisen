@@ -1,0 +1,14 @@
+## SPDX-License-Identifier: GPL-3.0-or-later
+## Copyright (c) Kumomi Systems 2026
+
+[package]
+name = "eisen-common"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+alloc = []
+
+[dependencies]
+crc = "3.4.0"

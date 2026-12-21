@@ -3,9 +3,9 @@
 
 [package]
 name = "eisen-bootloader"
-version = "0.0.1"
 edition = "2024"
 license = "GPL3"
 
 [dependencies]
-uefi = "0.39.0"
+eisen-common = { path = "../common", features = ["alloc"] }
+uefi = { version = "0.39.0", features = ["alloc", "global_allocator"] }
