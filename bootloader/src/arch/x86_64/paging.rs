@@ -3,35 +3,40 @@
 
 use core::ptr::NonNull;
 
-use eisen_common::{bitfields, size_assert};
-use uefi::boot::{self, AllocateType, MemoryType, PAGE_SIZE};
+use eisen_common::{bitfield_ops, bitfields, size_assert};
+use uefi::boot::{self, AllocateType, PAGE_SIZE};
 
-use crate::memory::{MemoryMapping, is_page_aligned};
+use crate::memory::{MEMORY_TYPE_PAGETABLES, MemoryMapping, is_page_aligned};
 
 #[repr(C, align(0x1000))]
 pub struct PageTable {
-  entries: [u64; 512],
+  entries: [PageTableEntry; 512],
 }
-
 size_assert!(PageTable, 0x1000);
-bitfields! {
-  u64,
-  PRESENT, 0;
-  WRITABLE, 1;
-  USERMODE, 2;
-  WRITE_THROUGH, 3;
-  CACHE_DISABLE, 4;
-  ACCESSED, 4;
-  DIRTY, 6;
-  PAT, 7;
-  GLOBAL, 8;
-  EXEC_DISABLE, 63;
+
+struct PageTableEntry(u64);
+impl PageTableEntry {
+  const ADDR_MASK: Self = Self(0x000f_ffff_ffff_f000);
+
+  bitfields! {
+    PRESENT, 0;
+    WRITABLE, 1;
+    USERMODE, 2;
+    WRITE_THROUGH, 3;
+    CACHE_DISABLE, 4;
+    ACCESSED, 4;
+    DIRTY, 6;
+    PAT, 7;
+    GLOBAL, 8;
+    EXEC_DISABLE, 63;
+  }
+
+  bitfield_ops!();
 }
-const ADDR_MASK: u64 = 0x000f_ffff_ffff_f000;
 
 pub fn alloc_table() -> Option<NonNull<PageTable>> {
   let page =
-    boot::allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
+    boot::allocate_pages(AllocateType::AnyPages, MEMORY_TYPE_PAGETABLES, 1)
       .ok()?;
   unsafe {
     page.as_ptr().write_bytes(0, PAGE_SIZE);
@@ -48,18 +53,20 @@ fn next_table(
 ) -> Option<NonNull<PageTable>> {
   let entry = unsafe { &mut table.as_mut().entries[idx] };
 
-  if *entry & PRESENT == 0 {
+  if !entry.test(PageTableEntry::PRESENT) {
     let child = alloc_table()?;
 
-    *entry = child.as_ptr() as u64 | PRESENT | WRITABLE;
+    *entry = PageTableEntry(child.as_ptr() as u64)
+      .set(PageTableEntry::PRESENT)
+      .set(PageTableEntry::WRITABLE);
     return Some(child);
   }
 
-  if *entry & PAT != 0 {
+  if entry.test(PageTableEntry::PAT) {
     todo!("Handle huge pages")
   }
 
-  NonNull::new((*entry & ADDR_MASK) as *mut PageTable)
+  NonNull::new(entry.mask(PageTableEntry::ADDR_MASK).0 as *mut PageTable)
 }
 
 pub unsafe fn map_page(
@@ -80,7 +87,7 @@ pub unsafe fn map_page(
   }
 
   // Ensure the physical base is a valid address
-  if mapping.phys_base & !ADDR_MASK as usize != 0 {
+  if mapping.phys_base & !PageTableEntry::ADDR_MASK.0 as usize != 0 {
     return None;
   }
 
@@ -95,10 +102,12 @@ pub unsafe fn map_page(
   let mut pt = next_table(pd, pd_idx)?;
 
   let entry = &mut pt.as_mut().entries[pt_idx];
-  if *entry & PRESENT != 0 {
+  if entry.test(PageTableEntry::PRESENT) {
     return None;
   }
-  *entry = mapping.phys_base as u64 | PRESENT | WRITABLE;
+  *entry = PageTableEntry(mapping.phys_base as u64)
+    .set(PageTableEntry::PRESENT)
+    .set(PageTableEntry::WRITABLE);
 
   Some(())
 }

@@ -22,15 +22,25 @@ macro_rules! expose_members {
 
 #[macro_export]
 macro_rules! bitfield {
-  ($name:ident, $offset:literal, $backing_type:ty) => {
-    const $name: $backing_type = 1 << $offset;
+  ($name:ident, $offset:expr) => {
+    pub const $name: Self = Self(1 << $offset);
   };
 }
 
 #[macro_export]
 macro_rules! bitfields {
-  ($backing_type:ty, $($name:ident, $offset:literal);+ $(;)?) => {
-    $($crate::bitfield!($name, $offset, $backing_type);)+
+  ($($name:ident, $offset:expr);+ $(;)?) => {
+    $($crate::bitfield!($name, $offset);)+
+  };
+}
+
+#[macro_export]
+macro_rules! bitfield_ops {
+  () => {
+    pub const fn test(&self, flag: Self) -> bool { self.0 & flag.0 == flag.0 }
+    pub const fn set(&self, flag: Self) -> Self { Self(self.0 | flag.0) }
+    pub const fn clear(&self, flag: Self) -> Self { Self(self.0 & !flag.0) }
+    pub const fn mask(&self, flag: Self) -> Self { Self(self.0 & flag.0) }
   };
 }
 
