@@ -3,4 +3,5 @@
 
 pub mod debug;
 mod entry;
+pub mod memory;
 mod panic;
