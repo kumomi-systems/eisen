@@ -5,3 +5,4 @@ OVMF
 
 bin
 target
+debugcon

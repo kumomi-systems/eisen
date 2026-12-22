@@ -24,7 +24,7 @@ case $ARCH in
     add_qemu_opt "-M pc"
     add_qemu_opt "-vga std"
     add_qemu_opt "-enable-kvm"
-    add_qemu_opt "-debugcon stdio"
+    add_qemu_opt "-debugcon file:debugcon"
 
     add_qemu_opt "-L $(dirname $OVMF)"
     add_qemu_opt "-drive file=$OVMF,format=raw,if=pflash"
@@ -39,6 +39,8 @@ case $ARCH in
     add_qemu_opt "-cpu max"
     add_qemu_opt "-device virtio-gpu-pci"
     add_qemu_opt "-display gtk"
+    add_qemu_opt "-chardev file,id=debug,path=debugcon"
+    add_qemu_opt "-semihosting-config enable=on,target=native,chardev=debug"
     
     add_qemu_opt "-bios edk2-aarch64-code.fd"
     add_qemu_opt "-drive file="$DISK",format=raw,if=virtio"
