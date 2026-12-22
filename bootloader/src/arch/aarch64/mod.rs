@@ -8,6 +8,7 @@ pub unsafe fn handoff(
   page_table_roots: memory::PageTablePtrs,
   stack_base: usize,
   kernel_entry: usize,
+  kernel_args: usize,
 ) -> ! {
   // Configure MAIR_EL1 to describe attribute set 0 as normal, inner/outer
   // write-back cachable memory (all pages from the bootloader use this)
@@ -32,10 +33,10 @@ pub unsafe fn handoff(
     "msr sctlr_el1, x10",   // Restore processor configuration
     "isb",                  // Instruction sync barrier
 
-    "msr mair_el1, x0",     // Configure MAIR_EL1
-    "msr tcr_el1, x1",      // Configure TCR_EL1
-    "msr ttbr0_el1, x2",    // Install lower page tables
-    "msr ttbr1_el1, x3",    // Install upper page tables
+    "msr mair_el1, x1",     // Configure MAIR_EL1
+    "msr tcr_el1, x2",      // Configure TCR_EL1
+    "msr ttbr0_el1, x3",    // Install lower page tables
+    "msr ttbr1_el1, x4",    // Install upper page tables
     "isb",                  // Synchronise installations
 
     "tlbi vmalle1",         // Flush TLB
@@ -47,18 +48,19 @@ pub unsafe fn handoff(
     "msr sctlr_el1, x9",    // Set processor configuration
     "isb",                  // Instruction sync barrier
 
-    "mov sp, x4",           // Load stack
+    "mov sp, x5",           // Load stack
     "mov fp, xzr",          // Clear frame pointer
     "mov lr, xzr",          // Clear link register
 
-    "br x5",
+    "br x6",                // Jump to kernel, args already in x0!
 
-    in("x0") MAIR_EL1,
-    in("x1") TCR_EL1,
-    in("x2") page_table_roots.lower,
-    in("x3") page_table_roots.upper,
-    in("x4") stack_base,
-    in("x5") kernel_entry,
+    in("x0") kernel_args,
+    in("x1") MAIR_EL1,
+    in("x2") TCR_EL1,
+    in("x3") page_table_roots.lower,
+    in("x4") page_table_roots.upper,
+    in("x5") stack_base,
+    in("x6") kernel_entry,
 
     options(noreturn)
   );

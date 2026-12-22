@@ -87,6 +87,7 @@ fn main() -> Status {
         page_table_root,
         stack_base,
         bootinfo.kernel_entry() as usize,
+        kernel_args_base,
       )
     }
     #[cfg(target_arch = "aarch64")]
@@ -100,6 +101,7 @@ fn main() -> Status {
         page_table_roots,
         stack_base,
         bootinfo.kernel_entry() as usize,
+        kernel_args_base,
       )
     }
   }

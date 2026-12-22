@@ -8,6 +8,7 @@ pub unsafe fn handoff(
   page_table_root: usize,
   stack_base: usize,
   kernel_entry: usize,
+  kernel_args: usize,
 ) -> ! {
   core::arch::asm!(
     "cli",                  // Clear interrupts
@@ -17,12 +18,13 @@ pub unsafe fn handoff(
     "mov rsp, {stack_ptr}", // Load stack
     "xor rbp, rbp",         // Clear previous stack ptr
 
-    "call {entry_ptr}",     // Jump to kernel
+    "call {entry_ptr}",     // Jump to kernel, args already in rdi!
     "ud2",                  // Trigger invalid opcode if we ever return
 
     pt_ptr = in(reg) page_table_root,
     stack_ptr = in(reg) stack_base,
     entry_ptr = in(reg) kernel_entry,
+    in("rdi") kernel_args,
 
     options(noreturn)
   );
