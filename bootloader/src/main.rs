@@ -6,16 +6,20 @@
 #![no_std]
 
 mod arch;
+mod args;
 mod kernel;
 mod memory;
 mod panic;
 
 extern crate alloc;
 
-use uefi::boot::{image_handle, open_protocol_exclusive};
+use eisen_common::kentry::KernelArgs;
+use uefi::boot::{MemoryType, image_handle, open_protocol_exclusive};
 use uefi::prelude::*;
 use uefi::proto::console::text::Output;
 use uefi::proto::loaded_image::LoadedImage;
+
+use crate::args::{build_args, load_memory_map};
 
 #[entry]
 fn main() -> Status {
@@ -61,8 +65,9 @@ fn main() -> Status {
     bootinfo.kernel_entry() as usize
   );
 
-  let (page_mappings, kernel_base, stack_base, _kernel_args_base) =
+  let (page_mappings, kernel_base, stack_base, kernel_args_base) =
     memory::generate_mappings(&bootinfo, &image);
+  build_args(kernel_args_base as *mut KernelArgs, &bootinfo, &image);
 
   unsafe {
     core::ptr::copy(
@@ -76,7 +81,8 @@ fn main() -> Status {
       let page_table_root =
         crate::arch::x86_64::memory::construct_page_tables(&page_mappings)
           .unwrap();
-      let _ = uefi::boot::exit_boot_services(None);
+      let mmap = uefi::boot::exit_boot_services(Some(MemoryType::LOADER_CODE));
+      load_memory_map(kernel_args_base as *mut KernelArgs, mmap);
       crate::arch::x86_64::handoff(
         page_table_root,
         stack_base,
@@ -88,7 +94,8 @@ fn main() -> Status {
       let page_table_roots =
         crate::arch::aarch64::memory::construct_page_tables(&page_mappings)
           .unwrap();
-      let _ = uefi::boot::exit_boot_services(None);
+      let mmap = uefi::boot::exit_boot_services(Some(MemoryType::LOADER_CODE));
+      load_memory_map(kernel_args_base as *mut KernelArgs, mmap);
       crate::arch::aarch64::handoff(
         page_table_roots,
         stack_base,
