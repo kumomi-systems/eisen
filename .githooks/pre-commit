@@ -95,4 +95,17 @@ for file in $ACMR; do
   esac
 done
 
+BUILD_CONFIGURATIONS=(
+  "PROFILE=debug ARCH=x86_64"
+  "PROFILE=debug ARCH=aarch64"
+  "PROFILE=release ARCH=x86_64"
+  "PROFILE=release ARCH=aarch64"
+)
+for config in "${BUILD_CONFIGURATIONS[@]}"; do
+  process "Building kernel with parameters \`$config\`"
+  make build $config &> /dev/null && 
+    success "Build with parameters \`$config\` succeeded" ||
+    finish "Build with parameters \`$config\` failed"
+done
+
 finish
