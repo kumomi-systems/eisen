@@ -47,6 +47,7 @@ get_option PRODUCT_KERNEL_MINOR     product.kernel.minor
 get_option PRODUCT_KERNEL_PATCH     product.kernel.patch
 get_option PRODUCT_KERNEL_FLAGS     product.kernel.flags
 get_option PRODUCT_KERNEL_CODENAME  product.kernel.codename
+get_option PRODUCT_KERNEL_STK_SIZE  product.kernel.stack_size       
 
 # === Assertions ===
 
@@ -94,6 +95,7 @@ int_assert PRODUCT_HEADER_SIZE word
 int_assert PRODUCT_KERNEL_MAJOR byte
 int_assert PRODUCT_KERNEL_MINOR byte
 int_assert PRODUCT_KERNEL_PATCH byte
+int_assert PRODUCT_KERNEL_STK_SIZE double
 
 length_assert PRODUCT_KERNEL_CODENAME 15
 
@@ -166,6 +168,8 @@ YEAR_BUILT              = $YEAR;
 MONTH_BUILT             = $MONTH;
 DAY_BUILT               = $DAY;
 
+PRODUCT_KERNEL_STK_SIZE = $PRODUCT_KERNEL_STK_SIZE;
+
 .bootinfo ALIGN(CONSTANT(COMMONPAGESIZE)) :
   AT(KERNEL_LMA + (ADDR(.bootinfo) - KERNEL_VMA))
 {
@@ -199,8 +203,7 @@ DAY_BUILT               = $DAY;
   QUAD(KERNEL_VMA);
   QUAD(KERNEL_SIZE);
   QUAD(_kentry);
-  QUAD(STACK_BASE);
-  QUAD(STACK_LIMIT);
+  LONG(PRODUCT_KERNEL_STK_SIZE);
 
   . = ALIGN(PRODUCT_HEADER_SSIZE);
   SHORT(0x5C96);

@@ -4,9 +4,7 @@
 ENTRY(_kentry)
 
 KERNEL_LMA = 0x0;
-KERNEL_VMA = 0xffffffff80000000;
-
-STACK_SIZE = 16 * 0x1000;
+KERNEL_VMA = 0xffff800000000000;
 
 SECTIONS
 {
@@ -59,12 +57,6 @@ SECTIONS
   _KERNEL_END = .;
 
   KERNEL_SIZE = _KERNEL_END - _KERNEL_START;
-
-  . = ALIGN(0x1000);
-  . += 1M;
-  STACK_LIMIT = .;
-  . += STACK_SIZE;
-  STACK_BASE = .;
 
   /DISCARD/ : { *(*) }
 }

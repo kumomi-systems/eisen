@@ -12,14 +12,10 @@ mod panic;
 
 extern crate alloc;
 
-use alloc::vec::Vec;
-
 use uefi::boot::{image_handle, open_protocol_exclusive};
 use uefi::prelude::*;
 use uefi::proto::console::text::Output;
 use uefi::proto::loaded_image::LoadedImage;
-
-use crate::memory::alloc_stack;
 
 #[entry]
 fn main() -> Status {
@@ -65,25 +61,16 @@ fn main() -> Status {
     bootinfo.kernel_entry() as usize
   );
 
-  let mut page_mappings = Vec::new();
-  page_mappings.append(&mut memory::gen_image_identity_map(&image).unwrap());
-  page_mappings.append(
-    &mut memory::gen_mem_map(
-      kernel::embed_start(),
-      bootinfo.kernel_vma() as usize,
-      bootinfo.kernel_size() as usize,
-    )
-    .unwrap(),
-  );
-  page_mappings.append(
-    &mut alloc_stack(
-      bootinfo.stack_base() as usize,
-      bootinfo.stack_limit() as usize,
-    )
-    .unwrap(),
-  );
+  let (page_mappings, kernel_base, stack_base, _kernel_args_base) =
+    memory::generate_mappings(&bootinfo, &image);
 
   unsafe {
+    core::ptr::copy(
+      kernel::embed_start() as *const u8,
+      kernel_base as *mut u8,
+      bootinfo.kernel_size() as usize,
+    );
+
     #[cfg(target_arch = "x86_64")]
     {
       let page_table_root =
@@ -92,7 +79,7 @@ fn main() -> Status {
       let _ = uefi::boot::exit_boot_services(None);
       crate::arch::x86_64::handoff(
         page_table_root,
-        bootinfo.stack_base() as usize,
+        stack_base,
         bootinfo.kernel_entry() as usize,
       )
     }
@@ -104,7 +91,7 @@ fn main() -> Status {
       let _ = uefi::boot::exit_boot_services(None);
       crate::arch::aarch64::handoff(
         page_table_roots,
-        bootinfo.stack_base() as usize,
+        stack_base,
         bootinfo.kernel_entry() as usize,
       )
     }

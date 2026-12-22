@@ -14,3 +14,4 @@ flags = [
   "alpha", "experimental"
 ]
 codename = "Hydrogen"
+stack_size = 65536

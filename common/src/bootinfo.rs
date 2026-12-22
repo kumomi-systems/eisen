@@ -36,9 +36,8 @@ pub struct BootInfo {
   kernel_vma:     u64,
   kernel_size:    u64,
   kernel_entry:   u64,
-  stack_base:     u64,
-  stack_limit:    u64,
-  res_1_1:        [u8; 16],
+  stack_size:     u32,
+  res_1_1:        [u8; 28],
   uuid1:          u16,
   res_2_0:        [u8; 62],
   uuid2:          u16,
@@ -100,8 +99,7 @@ impl BootInfo {
     kernel_vma,     u64;
     kernel_size,    u64;
     kernel_entry,   u64;
-    stack_base,     u64;
-    stack_limit,    u64;
+    stack_size,     u32;
     checksum,       u32;
   );
 
