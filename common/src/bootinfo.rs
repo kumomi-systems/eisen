@@ -3,7 +3,7 @@
 
 use core::mem::offset_of;
 
-use crate::{expose_members, size_assert};
+use crate::{bitfield_ops, bitfields, expose_members, size_assert};
 
 #[cfg(feature = "alloc")]
 extern crate alloc;
@@ -54,7 +54,7 @@ pub struct BootInfo {
   /// The patch version of this kernel.
   version_patch:  u8,
   /// This kernel's version flags.
-  version_flags:  u8,
+  version_flags:  VersionFlags,
   /// Reserved.
   res_0_2:        [u8; 4],
   /// This kernel's codename.
@@ -114,6 +114,24 @@ pub struct BootInfo {
 }
 size_assert!(BootInfo, 0x200);
 
+/// Kernel version flags.
+#[derive(Clone, Copy)]
+pub struct VersionFlags(u8);
+impl VersionFlags {
+  bitfields!(
+    // Bitflag indicating this kernel is an alpha version.
+    ALPHA, 0;
+    // Bitflag indicating this kernel is an beta version.
+    BETA, 1;
+    // Bitflag indicating this kernel is release candidate.
+    RC, 2;
+    // Bitflag indicating this kernel is experimental.
+    EXPERIMENTAL, 3;
+  );
+
+  bitfield_ops!();
+}
+
 /// An error was encountered when validating a `BootInfo` header.
 #[derive(Debug)]
 pub enum BootInfoInvalidError {
@@ -145,14 +163,6 @@ impl BootInfo {
   const MAGIC_END: [u8; 8] = *b"InfoEnd\x1A";
   /// The start magic number, `Eisen\0`.
   const MAGIC_START: [u8; 6] = *b"Eisen\0";
-  /// Bitflag indicating this kernel is an alpha version.
-  pub const VERSION_FLAG_ALPHA: u8 = 0b00000001;
-  /// Bitflag indicating this kernel is an beta version.
-  pub const VERSION_FLAG_BETA: u8 = 0b00000010;
-  /// Bitflag indicating this kernel is release candidate.
-  pub const VERSION_FLAG_RC: u8 = 0b00000100;
-  /// Bitflag indicating this kernel is experimental.
-  pub const VERSION_FLAG_XPER: u8 = 0b00001000;
 
   // Exposes `BootInfo` fields.
   expose_members!(
@@ -165,7 +175,7 @@ impl BootInfo {
     version_major,  u8;
     version_minor,  u8;
     version_patch,  u8;
-    version_flags,  u8;
+    version_flags,  VersionFlags;
     codename,       [u8; 16];
     kernel_vma,     u64;
     kernel_size,    u64;
@@ -246,16 +256,16 @@ impl BootInfo {
   pub fn version_info(&self) -> String {
     let mut version_labels: Vec<&str> = Vec::new();
 
-    if self.version_flags & BootInfo::VERSION_FLAG_ALPHA != 0 {
+    if self.version_flags.test(VersionFlags::ALPHA) {
       version_labels.push("alpha");
     }
-    if self.version_flags & BootInfo::VERSION_FLAG_BETA != 0 {
+    if self.version_flags.test(VersionFlags::BETA) {
       version_labels.push("beta");
     }
-    if self.version_flags & BootInfo::VERSION_FLAG_RC != 0 {
+    if self.version_flags.test(VersionFlags::RC) {
       version_labels.push("rc");
     }
-    if self.version_flags & BootInfo::VERSION_FLAG_XPER != 0 {
+    if self.version_flags.test(VersionFlags::EXPERIMENTAL) {
       version_labels.push("experimental");
     }
 
