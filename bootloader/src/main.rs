@@ -67,7 +67,7 @@ fn main() -> Status {
 
   let (page_mappings, kernel_base, stack_base, kernel_args_base) =
     memory::generate_mappings(&bootinfo, &image);
-  build_args(kernel_args_base as *mut KernelArgs, &bootinfo, &image);
+  build_args(kernel_args_base as *mut KernelArgs, &bootinfo);
 
   unsafe {
     core::ptr::copy(

@@ -20,11 +20,7 @@ use crate::memory::{
   MEMORY_TYPE_PAGETABLES,
 };
 
-pub fn build_args(
-  kernel_args_base: *mut KernelArgs,
-  bootinfo: &BootInfo,
-  image: &ScopedProtocol<LoadedImage>,
-) {
+pub fn build_args(kernel_args_base: *mut KernelArgs, bootinfo: &BootInfo) {
   let args = KernelArgs {
     bootinfo:   *bootinfo,
     memory_map: [MemoryRegion::blank(); MAX_MEMORY_REGIONS],
