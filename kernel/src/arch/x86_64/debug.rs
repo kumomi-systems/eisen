@@ -10,7 +10,11 @@ impl core::fmt::Write for DebugConsole {
   fn write_str(&mut self, s: &str) -> core::fmt::Result {
     for c in s.bytes() {
       unsafe {
-        core::arch::asm!("out 0xe9, al", in("al") c, options(nomem, nostack, preserves_flags));
+        core::arch::asm!(
+          "out 0xe9, al",
+          in("al") c,
+          options(nomem, nostack, preserves_flags)
+        );
       }
     }
     Ok(())
