@@ -199,27 +199,31 @@ impl BootInfo {
 
   #[cfg(feature = "alloc")]
   pub fn uuid_pretty(&self) -> String {
+    let u = self.install_uuid;
+
     format!(
-      "{:X}{:X}{:X}{:X}-{:X}{:X}-{:X}{:X}-{:X}{:X}-{:X}{:X}{:X}{:X}{:X}{:X}",
-      self.install_uuid.get(0x0).unwrap(),
-      self.install_uuid.get(0x1).unwrap(),
-      self.install_uuid.get(0x2).unwrap(),
-      self.install_uuid.get(0x3).unwrap(),
-      self.install_uuid.get(0x4).unwrap(),
-      self.install_uuid.get(0x5).unwrap(),
-      self.install_uuid.get(0x6).unwrap(),
-      self.install_uuid.get(0x7).unwrap(),
-      self.install_uuid.get(0x8).unwrap(),
-      self.install_uuid.get(0x9).unwrap(),
-      self.install_uuid.get(0xa).unwrap(),
-      self.install_uuid.get(0xb).unwrap(),
-      self.install_uuid.get(0xc).unwrap(),
-      self.install_uuid.get(0xd).unwrap(),
-      self.install_uuid.get(0xe).unwrap(),
-      self.install_uuid.get(0xf).unwrap()
+      "{:02X}{:02X}{:02X}{:02X}-{:02X}{:02X}-{:02X}{:02X}-{:02X}{:02X}-{:\
+       02X}{:02X}{:02X}{:02X}{:02X}{:02X}",
+      u[0x0],
+      u[0x1],
+      u[0x2],
+      u[0x3],
+      u[0x4],
+      u[0x5],
+      u[0x6],
+      u[0x7],
+      u[0x8],
+      u[0x9],
+      u[0xa],
+      u[0xb],
+      u[0xc],
+      u[0xd],
+      u[0xe],
+      u[0xf]
     )
   }
 
+  /// Produces a string giving the size of the kernel in human-readable format.
   #[cfg(feature = "alloc")]
   pub fn kernel_size_pretty(&self) -> String {
     let kernel_size = self.kernel_size;
