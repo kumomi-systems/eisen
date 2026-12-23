@@ -95,6 +95,16 @@ for file in $ACMR; do
   esac
 done
 
+process "Checking documentation status"
+cargo clippy -p eisen-common --all-targets --all-features &&
+    success "eisen-common fully documented" ||
+    finish "eisen-common documentation missing"
+cargo clippy -p eisen-kernel --target "x86_64-unknown-none" &&
+cargo clippy -p eisen-kernel --target "aarch64-unknown-none" &&
+    success "eisen-kernel fully documented" ||
+    finish "eisen-kernel documentation missing"
+
+process "Building kernels"
 BUILD_CONFIGURATIONS=(
   "PROFILE=debug ARCH=x86_64"
   "PROFILE=debug ARCH=aarch64"
@@ -102,10 +112,9 @@ BUILD_CONFIGURATIONS=(
   "PROFILE=release ARCH=aarch64"
 )
 for config in "${BUILD_CONFIGURATIONS[@]}"; do
-  process "Building kernel with parameters \`$config\`"
   make build $config &> /dev/null && 
-    success "Build with parameters \`$config\` succeeded" ||
-    finish "Build with parameters \`$config\` failed"
+    success "\`$config\` succeeded" ||
+    finish "\`$config\` failed"
 done
 
 finish
