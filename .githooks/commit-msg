@@ -35,3 +35,5 @@ if ! grep -q "Signed-off-by: " $COMMIT_MSG_FILE; then
 else
   success "Commit message contains a sign-off."
 fi
+
+finish
