@@ -182,9 +182,7 @@ impl BootInfo {
       self.version_major,
       self.version_minor,
       self.version_patch,
-      String::from_utf8(self.codename.into())
-        .unwrap()
-        .trim_end_matches('\0'),
+      String::from_utf8_lossy(&self.codename).trim_end_matches('\0'),
       version_labels_pretty
     )
   }
