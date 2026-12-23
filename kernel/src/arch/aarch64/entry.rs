@@ -5,6 +5,7 @@ use eisen_common::kentry::KernelArgs;
 
 use crate::debugln;
 
+/// The entry point for the aarch64 kernel.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".kentry")]
 unsafe extern "C" fn _kentry(args: *const KernelArgs) -> ! {

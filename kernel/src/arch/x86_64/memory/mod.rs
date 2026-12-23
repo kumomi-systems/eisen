@@ -3,4 +3,5 @@
 
 use eisen_common::bootinfo::BootInfo;
 
+/// Sets up paging.
 pub fn setup_paging(bootinfo: &BootInfo) {}

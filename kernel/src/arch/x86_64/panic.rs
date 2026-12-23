@@ -4,4 +4,5 @@
 use core::panic::PanicInfo;
 
 #[panic_handler]
+#[doc(hidden)]
 fn _panic(_panic_info: &PanicInfo) -> ! { loop {} }

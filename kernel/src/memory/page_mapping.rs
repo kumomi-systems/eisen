@@ -3,15 +3,23 @@
 
 use eisen_common::{bitfield_ops, bitfields};
 
+/// Associates physical and virtual addresses and their properties.
 pub struct PageMapping {
+  /// The physical address of the mapped page.
   pub phys_addr: usize,
+  /// The virtual address of the mapped page.
   pub virt_addr: usize,
+  /// The properties of the page.
+  ///
+  /// See also [`PageFlags`]
   pub flags:     PageFlags,
 }
 
+/// Properties of a mapped page.
 pub struct PageFlags(u64);
 
 impl PageFlags {
+  /// Indicates the page size is 4K.
   const SIZE_4K: u64 = (0b11) << 63;
 
   bitfields!(

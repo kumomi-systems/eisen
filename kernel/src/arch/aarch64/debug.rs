@@ -3,6 +3,8 @@
 
 // For use in QEMU only!
 
+/// An empty struct that attaches to the debug console. This is only designed to
+/// operate on virtualised QEMU hardware.
 pub struct DebugConsole;
 
 #[cfg(debug_assertions)]
@@ -23,6 +25,9 @@ impl core::fmt::Write for DebugConsole {
 }
 
 #[cfg(debug_assertions)]
+/// Prints a string to the debug console.
+///
+/// If built in `release` mode, this will not be compiled.
 #[macro_export]
 macro_rules! debug {
   ($($arg:tt)*) => {{
@@ -32,6 +37,9 @@ macro_rules! debug {
 }
 
 #[cfg(debug_assertions)]
+/// Prints a string to the debug console, followed by a newline.
+///
+/// If built in `release` mode, this will not be compiled.
 #[macro_export]
 macro_rules! debugln {
   ($($arg:tt)*) => {{
@@ -41,12 +49,18 @@ macro_rules! debugln {
 }
 
 #[cfg(not(debug_assertions))]
+/// Prints a string to the debug console.
+///
+/// If built in `release` mode, this will not be compiled.
 #[macro_export]
 macro_rules! debug {
   ($($arg:tt)*) => {{}};
 }
 
 #[cfg(not(debug_assertions))]
+/// Prints a string to the debug console, followed by a newline.
+///
+/// If built in `release` mode, this will not be compiled.
 #[macro_export]
 macro_rules! debugln {
   ($($arg:tt)*) => {{}};
