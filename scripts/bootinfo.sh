@@ -11,11 +11,15 @@ OUTPUT=$2
 
 # === Config options ===
 
+# Terminates with an error message
+# Usage: die <msg>
 die() {
     echo "error: $*" >&2
     exit 1
 }
 
+# Gets an option from eisen.toml and stores it into a variable
+# Usage: get_option <variable> <option_path>
 get_option() {
   VAR=$(tq -f $CONFIG -r $2)
 
@@ -51,6 +55,9 @@ get_option PRODUCT_KERNEL_STK_SIZE  product.kernel.stack_size
 
 # === Assertions ===
 
+# Asserts that a given numeric value fits within the given size
+# Usage: int_assert <value> <size>
+#  <size> = byte|word|double|quad
 int_assert() {
   VAR="$1"
   SIZE="$2"
@@ -81,6 +88,8 @@ int_assert() {
     die "$VAR does not fit in one $SIZE"
 }
 
+# Asserts that a given value fits within the given number of bytes
+# Usage: length_assert <value> <size>
 length_assert() {
   VAR="$1"
   SIZE="$2"
@@ -99,8 +108,8 @@ int_assert PRODUCT_KERNEL_STK_SIZE double
 
 length_assert PRODUCT_KERNEL_CODENAME 15
 
+# Build version flags
 VERSION_FLAGS=0
-
 for flag in ${PRODUCT_KERNEL_FLAGS[@]}; do
   case "$flag" in
     alpha)
