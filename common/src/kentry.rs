@@ -22,7 +22,7 @@ pub struct MemoryRegion {
 }
 
 impl MemoryRegion {
-  pub fn blank() -> Self {
+  pub const fn blank() -> Self {
     Self {
       base:  0,
       size:  0,
