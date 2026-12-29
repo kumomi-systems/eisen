@@ -198,7 +198,7 @@ impl BootInfo {
   ///
   /// See also [`BootInfoInvalidError`]
   pub fn validate(&self) -> Option<BootInfoInvalidError> {
-    let mut patient = self.clone();
+    let mut patient = *self;
 
     // Check start magic number
     if patient.magic_start != Self::MAGIC_START {
