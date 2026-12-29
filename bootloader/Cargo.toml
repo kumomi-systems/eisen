@@ -4,7 +4,7 @@
 [package]
 name = "eisen-bootloader"
 edition = "2024"
-license = "GPL3"
+license.workspace = true
 
 [dependencies]
 eisen-common = { path = "../common", features = ["alloc"] }

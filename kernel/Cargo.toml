@@ -4,7 +4,7 @@
 [package]
 name = "eisen-kernel"
 edition = "2024"
-license = "GPL3"
+license.workspace = true
 
 [lib]
 crate-type = ["staticlib"]

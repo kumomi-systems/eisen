@@ -2,7 +2,7 @@
 ## Copyright (c) Kumomi Systems 2026
 
 [workspace]
-license = "GPL-3.0"
+package.license = "GPL-3.0"
 resolver = "3"
 members = ["bootloader", "common", "kernel"]
 
