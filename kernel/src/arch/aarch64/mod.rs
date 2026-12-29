@@ -5,7 +5,5 @@
 pub mod debug;
 /// Entry point.
 mod entry;
-/// Memory management.
-pub mod memory;
 /// Panic handler.
 mod panic;
