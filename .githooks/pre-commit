@@ -21,7 +21,6 @@ if [[ -n "$ACMR" ]]; then
   done
 else
   success "No style checks to run."
-  finish
 fi
 
 for file in $ACMR; do
